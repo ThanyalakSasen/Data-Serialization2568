@@ -1,0 +1,91 @@
+<!-- views/afterCheckin.ejs -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= headerTitle %></title>
+
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <style>
+    .card-main { padding: 24px; border-radius: 16px; }
+    .avatar { width:48px; height:48px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:22px; color:#fff; background:linear-gradient(135deg,#7c4dff,#4e8cff); }
+    .btn-purple { background: mediumpurple; color:#fff; border:none; }
+    .btn-purple:hover { filter: brightness(0.95); }
+    .tab-btn { background:#f1f1f1; border:none; border-radius:20px; padding:8px 16px; }
+    .tab-btn.active { background:#222; color:#fff; }
+    .border-dashed { border-style: dashed !important; }
+  </style>
+</head>
+
+<body class="d-flex align-items-center justify-content-center min-vh-100">
+  <div class="card shadow card-main w-75">
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center">
+        <% 
+          const displayName = (student && (student.student_name || student.name)) ? (student.student_name || student.name) : 'ผู้ใช้งาน';
+          const displayId   = (student && (student.student_id || student.studentId)) ? (student.student_id || student.studentId) : '-';
+          const initial     = displayName.trim().charAt(0);
+        %>
+        <div class="avatar me-3"><%= initial %></div>
+        <div>
+          <h5 class="fw-bold mb-0"><%= displayName %></h5>
+          <p class="text-muted mb-0">รหัสนักศึกษา: <%= displayId %></p>
+        </div>
+      </div>
+      <div class="text-end">
+        <p class="fw-semibold text-success mb-0">เช็กชื่อเรียบร้อย</p>
+        <small class="text-muted">บัตรตรวจสอบ เช็กก่อนเข้า +1</small>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-md-8">
+        <h6 class="fw-bold mb-2">รหัสนักศึกษา</h6>
+        <ul class="list-group overflow-auto" style="max-height:240px;">
+          <% if (!students || students.length === 0) { %>
+            <li class="list-group-item text-muted text-center">ยังไม่มีข้อมูลนักศึกษา</li>
+          <% } else { %>
+            <% students.forEach(function(s){ 
+                 const sid   = s.student_id || s.studentId || (s._id && s._id.toString()) || '-';
+                 const name  = s.student_name || s.name || '-';
+                 const stat  = s.status || 'waiting';
+                 const color = stat === 'answered'   ? 'text-success'
+                              : stat === 'answering' ? 'text-info'
+                              :                        'text-secondary';
+                 const label = stat === 'answered'   ? 'ตอบแล้ว'
+                              : stat === 'answering' ? 'กำลังตอบ'
+                              :                        'ยังไม่ตอบ';
+            %>
+              <li class="list-group-item d-flex justify-content-between">
+                <div>
+                  <div class="fw-semibold"><%= sid %></div>
+                  <div class="text-muted small"><%= name %></div>
+                </div>
+                <span class="<%= color %>"><%= label %></span>
+              </li>
+            <% }) %>
+          <% } %>
+        </ul>
+      </div>
+
+      <div class="col-md-4 text-center">
+        <button class="btn btn-purple w-100 mb-3 py-3">ถามตอบ</button>
+        <div class="border border-2 border-dashed rounded d-flex align-items-center justify-content-center" style="height:150px;">
+          <span class="text-muted">-</span>
+        </div>
+        <small class="text-muted d-block mt-2">กำลังว่าง</small>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <button class="tab-btn active">Lecture</button>
+      <button class="tab-btn">Lab</button>
+    </div>
+  </div>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

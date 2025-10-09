@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 const express = require('express');
 const router = express.Router();
 const studentController = require('../controllers/studentController');
@@ -30,5 +31,32 @@ router.post(
   studentController.uploadExcel
 );
 
+=======
+// routes/classrooms.js
+const express = require('express');
+const router = express.Router();
+const { ClassroomModel } = require('../models/database');
+const studentCtrl = require('../controllers/studentController');
+
+// กันพัง: ถ้าเมธอดหาย ให้ตอบ 501 ไม่ให้แครช
+const h = (fn) => (typeof fn === 'function' ? fn : (req, res) => res.status(501).send('Not implemented'));
+
+/* ───────────── หน้า list ห้องเรียนทั้งหมด ───────────── */
+// GET /classroom
+router.get('/', async (req, res, next) => {
+  try {
+    const classrooms = await ClassroomModel.find({}).sort({ class_id: 1 }).lean();
+    // 👇 ส่งชื่อ "classrooms" ให้ตรงกับ EJS
+    res.render('allclassroom', { classrooms });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/* ───────────── รายชื่อนักศึกษาในคลาส ───────────── */
+// เดิมบางหน้าจะเรียกผ่าน /classroom/... เลย map มาที่ controller ของ students
+router.get('/allStudent/:classId',                 h(studentCtrl.allStudents));
+router.get('/allStudent/:classId/section/:section', h(studentCtrl.allStudentsBySection));
+>>>>>>> Stashed changes
 
 module.exports = router;

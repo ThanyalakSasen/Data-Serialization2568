@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
+<<<<<<< Updated upstream
 
 <head>
     <meta charset="UTF-8" />
@@ -262,3 +263,333 @@
 </body>
 
 </html>
+=======
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตั้งเวลาเช็กชื่อ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0e6ff, #e0d0ff);
+      font-family: 'Prompt', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 0;
+    }
+    .card-main { border-radius: 20px; padding: 40px; background: #fff; box-shadow: 0 10px 25px rgba(0, 0, 0, .15); max-width: 1200px; width: 100%; }
+    .btn-purple { background: #8a4edb; color: #fff; font-weight: 600; border-radius: 10px; padding: 12px 20px; }
+    .btn-purple:hover { background: #6a3aab; }
+    .setting-card { border-radius: 16px; padding: 20px; background: #f5f3ff; border: 1px dashed #d7b8ff; margin-bottom: 1rem; position: relative; }
+    .setting-actions { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-action { height: 38px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; padding: 0 12px; font-weight: 600; }
+    .btn-edit { background: #ffae42; color: #fff; }
+    .btn-edit:hover { background: #cf8a2f; }
+    .btn-soft-delete { background: #6c757d; color: #fff; }
+    .btn-soft-delete:hover { background: #5a6268; }
+    .btn-reset { background: #0d6efd; color: #fff; }
+    .btn-reset:hover { background: #0b5ed7; }
+    .btn-hard-delete { background: #dc3545; color: #fff; }
+    .btn-hard-delete:hover { background: #c82333; }
+    .btn-post { background: #1ba745; color: #fff; }
+    .btn-post:hover { background: #2ea150; }
+    .btn-icon-round { width: 38px; padding: 0; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <div class="container d-flex flex-column align-items-center">
+    <div class="card shadow-lg card-main">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">ข้อมูลการตั้งเวลาทั้งหมด</h4>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="/allclassroom" class="btn btn-secondary">
+          <i class="fas fa-arrow-left me-2"></i> กลับไปห้องเรียน
+        </a>
+        <div>
+          <a href="/classroom/allStudent/<%= classItem.class_id %>" class="btn btn-secondary me-2">
+            <i class="fas fa-users me-1"></i> ข้อมูลนักศึกษา
+          </a>
+          <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#timeModal">
+            <i class="fas fa-plus me-2"></i> ตั้งเวลาใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- alert จาก query -->
+      <div id="alertBox" class="mb-3" style="display:none;"></div>
+
+      <div class="blogs content">
+        <% if (checkinSettings && checkinSettings.length> 0) { %>
+          <% checkinSettings.forEach(setting=> { %>
+            <div class="setting-card">
+              <p class="mb-1"><b>วัน:</b> <%= setting._dateStr || '-' %></p>
+              <p class="mb-1"><b>เวลาเริ่ม:</b> <%= setting._startStr || '-' %></p>
+              <p class="mb-0"><b>เวลาสิ้นสุด:</b> <%= setting._endStr || '-' %></p>
+
+              <div class="setting-actions">
+                <!-- แก้ไข -->
+                <button class="btn btn-edit btn-icon-round btn-action" title="แก้ไข"
+                  data-bs-toggle="modal" data-bs-target="#timeModal" data-id="<%= setting._id %>"
+                  data-date="<%= setting.date ? new Date(setting.date).toISOString().slice(0,10) : '' %>"
+                  data-start="<%= setting.start_time ? new Date(setting.start_time).toTimeString().slice(0,5) : '' %>"
+                  data-end="<%= setting.end_time ? new Date(setting.end_time).toTimeString().slice(0,5) : '' %>">
+                  <i class="fas fa-edit"></i>
+                </button>
+
+                <!-- รีเซ็ต -->
+                <form action="/attendance/reset" method="POST" style="display:inline;">
+                  <input type="hidden" name="attendanceId" value="<%= setting._id %>">
+                  <input type="hidden" name="class_id" value="<%= classItem.class_id %>">
+                  <button type="submit" class="btn btn-reset btn-action" title="รีเซ็ตเช็กชื่อ"
+                    onclick="return confirm('ยืนยันรีเซ็ตการเช็กชื่อทั้งหมดของรอบนี้?');">
+                    <i class="fa-solid fa-rotate-left me-1"></i> รีเซ็ต
+                  </button>
+                </form>
+
+                <!-- ลบ(ซ่อน) -->
+                <form action="/attendance/delete" method="POST" style="display:inline;">
+                  <input type="hidden" name="attendanceId" value="<%= setting._id %>">
+                  <input type="hidden" name="class_id" value="<%= classItem.class_id %>">
+                  <button type="submit" class="btn btn-soft-delete btn-action" title="ลบ (ซ่อน)"
+                    onclick="return confirm('ยืนยันลบ (ซ่อน) รอบนี้?');">
+                    <i class="fas fa-eye-slash me-1"></i> ลบ(ซ่อน)
+                  </button>
+                </form>
+
+                <!-- ลบถาวร -->
+                <form action="/attendance/hard-delete" method="POST" style="display:inline;">
+                  <input type="hidden" name="attendanceId" value="<%= setting._id %>">
+                  <input type="hidden" name="class_id" value="<%= classItem.class_id %>">
+                  <button type="submit" class="btn btn-hard-delete btn-action" title="ลบถาวร"
+                    onclick="return confirm('ลบรอบถาวรและลบข้อมูลเช็กชื่อทั้งหมดของรอบนี้อย่างถาวร?');">
+                    <i class="fas fa-trash-alt me-1"></i> ลบถาวร
+                  </button>
+                </form>
+
+                <!-- โพสต์ = เปิดป็อปอัป -->
+                <button type="button" class="btn btn-post btn-action"
+                  data-bs-toggle="modal" data-bs-target="#postModal"
+                  data-id="<%= setting._id %>">
+                  โพสต์
+                </button>
+
+                <a href="/checkin/<%= setting._id %>/list" class="btn btn-info btn-action" title="ดูคนมาเรียน">
+                  <i class="fa-solid fa-users me-1"></i> ดูคนมาเรียน
+                </a>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p class="text-muted text-center">ไม่พบข้อมูลการตั้งเวลา</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่ม/แก้ไข -->
+  <div class="modal fade" id="timeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">กำหนดเวลาเช็กชื่อ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <form action="/attendance/createAttendance" method="POST" id="timeForm">
+          <input type="hidden" name="class_id" value="<%= classItem.class_id %>">
+          <input type="hidden" name="attendanceId" id="attendanceId">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="date" class="form-label">วันที่</label>
+                <input type="date" class="form-control" id="date" name="date" required>
+              </div>
+              <div class="col-md-6">
+                <label for="startTime" class="form-label">เวลาเปิด</label>
+                <input type="time" class="form-control" id="startTime" name="start_time" required>
+              </div>
+              <div class="col-md-6">
+                <label for="endTime" class="form-label">เวลาปิด</label>
+                <input type="time" class="form-control" id="endTime" name="end_time" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer d-flex justify-content-center">
+            <button type="submit" class="btn btn-purple w-50 py-3">บันทึก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal โพสต์ (QR + เวลา + ลิงก์) -->
+  <div class="modal fade" id="postModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">โพสต์รอบเช็กชื่อ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-6 text-center">
+              <img id="qrImg" alt="QR Code" class="img-fluid border rounded p-2" />
+              <div class="small text-muted mt-2">สแกนเพื่อเช็กชื่อ</div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-2"><b>วัน:</b> <span id="pDate">-</span></div>
+              <div class="mb-2"><b>เวลาเริ่ม:</b> <span id="pStart">-</span></div>
+              <div class="mb-2"><b>เวลาสิ้นสุด:</b> <span id="pEnd">-</span></div>
+              <div class="mb-2">
+                <b>สถานะ:</b>
+                <span id="pStatus" class="badge bg-secondary">กำลังโหลด…</span>
+              </div>
+              <div class="input-group mt-3">
+                <input id="pLink" type="text" class="form-control" readonly>
+                <button id="btnCopy" class="btn btn-outline-secondary" type="button">
+                  คัดลอกลิงก์
+                </button>
+              </div>
+              <a id="pOpen" class="btn btn-primary mt-2" target="_blank" rel="noopener">เปิดหน้าเช็กชื่อ</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <form id="postForm" action="/attendance/restore" method="POST" class="me-auto">
+            <input type="hidden" name="attendanceId" id="postAttendanceId">
+            <input type="hidden" name="class_id" value="<%= classItem.class_id %>">
+            <button type="submit" class="btn btn-success">
+              <i class="fa-solid fa-bullhorn me-1"></i> โพสต์รอบนี้
+            </button>
+          </form>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ---- helpers ----
+    function toHM(d) { return new Date(d).toTimeString().slice(0, 5); }
+    function fmtStatus(startISO, endISO) {
+      const now = new Date();
+      const s = new Date(startISO);
+      const e = new Date(endISO);
+      if (now < s)  return { text: 'ยังไม่ถึงเวลา', cls: 'bg-warning text-dark' };
+      if (now <= e) return { text: 'เช็กชื่อได้',   cls: 'bg-success' };
+      return { text: 'หมดเวลา', cls: 'bg-secondary' };
+    }
+
+    // ---- timeModal (เพิ่ม/แก้ไขรอบ) ----
+    const timeModal = document.getElementById('timeModal');
+    timeModal.addEventListener('show.bs.modal', function (event) {
+      const btn = event.relatedTarget || {};
+      const isEdit = !!btn.getAttribute?.('data-id');
+
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const startDefault = toHM(now);
+      const endDefault = toHM(now.getTime() + 60 * 60 * 1000);
+
+      document.getElementById('attendanceId').value = btn.getAttribute?.('data-id') || '';
+      document.getElementById('date').value = btn.getAttribute?.('data-date') || today;
+      document.getElementById('startTime').value = btn.getAttribute?.('data-start') || startDefault;
+      document.getElementById('endTime').value = btn.getAttribute?.('data-end') || endDefault;
+
+      const form = document.getElementById('timeForm');
+      form.action = isEdit ? '/attendance/updateAttendance' : '/attendance/createAttendance';
+    });
+
+    document.getElementById('timeForm').addEventListener('submit', function (e) {
+      const date = document.getElementById('date').value;
+      const start = document.getElementById('startTime').value;
+      const end = document.getElementById('endTime').value;
+      if (!date || !start || !end) { e.preventDefault(); alert('กรุณากรอกวันที่และเวลาให้ครบ'); return; }
+      const s = new Date(`${date}T${start}`);
+      const t = new Date(`${date}T${end}`);
+      if (isNaN(s) || isNaN(t) || t <= s) { e.preventDefault(); alert('เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม'); }
+    });
+
+    // ---- alert จาก query ----
+    (function showAlertFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const type = params.get('type'); const msg = params.get('msg');
+      if (!type || !msg) return;
+      const cls = { success:'alert-success', warning:'alert-warning', danger:'alert-danger', secondary:'alert-secondary', info:'alert-info' }[type] || 'alert-secondary';
+      const box = document.getElementById('alertBox');
+      box.className = `alert ${cls}`; box.textContent = decodeURIComponent(msg); box.style.display = 'block';
+      const url = new URL(window.location); url.searchParams.delete('type'); url.searchParams.delete('msg'); window.history.replaceState({}, '', url);
+    })();
+
+    // ---- postModal (แสดง QR + เวลา + ลิงก์) ----
+    const postModal = document.getElementById('postModal');
+    let postTick = null;
+
+    postModal.addEventListener('show.bs.modal', async (event) => {
+      const btn = event.relatedTarget;
+      const id = btn?.getAttribute('data-id');
+      if (!id) return;
+
+      // เตรียม UI
+      document.getElementById('qrImg').src = '';
+      document.getElementById('pDate').textContent  = '-';
+      document.getElementById('pStart').textContent = '-';
+      document.getElementById('pEnd').textContent   = '-';
+      document.getElementById('pStatus').textContent = 'กำลังโหลด…';
+      document.getElementById('pStatus').className   = 'badge bg-secondary';
+      document.getElementById('pLink').value = '';
+      document.getElementById('pOpen').href  = '#';
+      document.getElementById('postAttendanceId').value = id;
+
+      try {
+        const res = await fetch(`/attendance/post/${id}/json`, { cache: 'no-store' });
+        const data = await res.json();
+
+        // เติมข้อมูล
+        document.getElementById('qrImg').src = data.qrDataUrl || '';
+        document.getElementById('pDate').textContent  = data.attendance?.date_str  || '-';
+        document.getElementById('pStart').textContent = data.attendance?.start_str || '-';
+        document.getElementById('pEnd').textContent   = data.attendance?.end_str   || '-';
+        document.getElementById('pLink').value = data.checkinUrl || '';
+        document.getElementById('pOpen').href  = data.checkinUrl || '#';
+
+        // อัปเดตสถานะทุก ๆ 1 วินาที
+        const startISO = data.attendance?.start_time;
+        const endISO   = data.attendance?.end_time;
+        const el = document.getElementById('pStatus');
+        if (postTick) clearInterval(postTick);
+        const updateStatus = () => {
+          const st = fmtStatus(startISO, endISO);
+          el.textContent = st.text;
+          el.className = `badge ${st.cls}`;
+        };
+        updateStatus();
+        postTick = setInterval(updateStatus, 1000);
+      } catch (e) {
+        document.getElementById('pStatus').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        document.getElementById('pStatus').className   = 'badge bg-danger';
+      }
+    });
+
+    postModal.addEventListener('hidden.bs.modal', () => {
+      if (postTick) clearInterval(postTick);
+      postTick = null;
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      const v = document.getElementById('pLink').value;
+      try { await navigator.clipboard.writeText(v); alert('คัดลอกลิงก์แล้ว'); } catch { /* ignore */ }
+    });
+  </script>
+</body>
+</html>
+>>>>>>> Stashed changes
