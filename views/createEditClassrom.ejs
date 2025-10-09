@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= classroomItem ? "แก้ไขคลาสเรียน" : "เพิ่มคลาสเรียน" %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container my-5">
+        <div class="card shadow-lg p-4" style="max-width: 600px; margin: auto; border-radius: 15px;">
+            <h2 class="mb-4 text-center text-primary">
+                <i class="fas <%= classroomItem ? 'fa-edit' : 'fa-plus-circle' %>"></i>
+                <%= classroomItem ? "แก้ไขคลาสเรียน" : "เพิ่มคลาสเรียนใหม่" %>
+            </h2>
+
+            <form action="<%= classroomItem ? '/allClassroom/updateClassroom' : '/allClassroom/createClassroom' %>" 
+                  method="POST">
+
+                <% if (classroomItem) { %>
+                    <!-- ซ่อน ID สำหรับแก้ไข -->
+                    <input type="hidden" name="class_id" value="<%= classroomItem._id %>">
+                <% } %>
+
+                <div class="mb-3">
+                    <label for="class_name" class="form-label fw-bold">ชื่อคลาส</label>
+                    <input type="text" class="form-control" id="class_name" name="class_name"
+                        value="<%= classroomItem ? classroomItem.class_name : '' %>" 
+                        placeholder="กรอกชื่อคลาส" required>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="/allClassroom" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> กลับหน้าคลาส
+                    </a>
+                    <button type="submit" class="btn <%= classroomItem ? 'btn-success' : 'btn-primary' %>">
+                        <i class="fas <%= classroomItem ? 'fa-save' : 'fa-plus' %>"></i>
+                        <%= classroomItem ? "บันทึกการแก้ไข" : "เพิ่มคลาส" %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
